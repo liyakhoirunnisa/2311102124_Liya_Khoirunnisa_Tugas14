@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cinema — Movies 2024–2026 Box Office Dashboard</title>
+    <meta
+      name="description"
+      content="Dashboard visualisasi data interaktif box office, budget, rating, ROI, dan tren lintas genre untuk 914 film Amerika Serikat (2024–2026)."
+    />
+    <meta
+      property="og:title"
+      content="Cinema — Movies 2024–2026 Box Office Dashboard"
+    />
+    <meta
+      property="og:description"
+      content="Dashboard visualisasi data interaktif box office, budget, rating, ROI, dan tren lintas genre untuk 914 film Amerika Serikat (2024–2026)."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1B1F2A" />
+
+    <!-- Google Fonts: Montserrat & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- Chart.js via CDN -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+      defer
+    ></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#overview">Loncat ke konten utama</a>
+
+    <!-- A. Navbar Minimalis (Fixed) -->
+    <header class="navbar" id="navbar">
+      <div class="navbar-inner container">
+        <a href="#hero" class="brand" aria-label="Cinema beranda">
+          Cinema
+        </a>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-expanded="false"
+          aria-controls="navLinks"
+          aria-label="Buka menu navigasi"
+        >
+          <span class="nav-toggle-bar" aria-hidden="true"></span>
+          <span class="nav-toggle-bar" aria-hidden="true"></span>
+        </button>
+
+        <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+          <a href="#overview" class="nav-link">OVERVIEW</a>
+          <a href="#charts" class="nav-link">CHARTS</a>
+          <a href="#trends" class="nav-link">TRENDS</a>
+          <a href="#top-movies" class="nav-link">TOP MOVIES</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- B. Hero Section (Full-Width Editorial Split) -->
+      <section class="hero" id="hero" aria-label="Sorotan Box Office 2024–2026">
+        <div class="hero-backdrop" aria-hidden="true">
+          <div class="spotlight spotlight-gold"></div>
+          <div class="spotlight spotlight-crimson"></div>
+          <div class="hero-vignette"></div>
+          <div class="hero-grain"></div>
+        </div>
+
+        <div class="container hero-grid">
+          <!-- Sisi Kiri (45%) -->
+          <div class="hero-copy">
+            <p class="hero-kicker">EXPLORE BOX OFFICE</p>
+            <h1 class="hero-title">MOVIES 2024–2026</h1>
+            <p class="hero-description" id="heroDescription">
+              Eksplorasi performa 914 film Amerika Serikat (2024–2026) dengan
+              total pendapatan Box Office $37.61B dan tren industri lintas 15
+              genre.
+            </p>
+            <div class="hero-actions">
+              <a href="#overview" class="hero-cta">
+                <span>EXPLORE DATA</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Sisi Kanan (55%): Strip Scroll Horizontal Top Film Terlaris -->
+          <div class="hero-showcase" aria-label="Sorotan film terlaris 2024 sampai 2026">
+            <div class="carousel-header">
+              <span class="carousel-label" id="carouselStatus" aria-live="polite">
+                Top 3 Film Terlaris
+              </span>
+            </div>
+
+            <div class="carousel-viewport">
+              <div
+                class="carousel-track"
+                id="heroCarousel"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Top 3 film Box Office lintas tahun 2026, 2025, dan 2024"
+                tabindex="0"
+              >
+                <!-- Populated dynamically by app.js -->
+                <div class="hero-card-skeleton"></div>
+                <div class="hero-card-skeleton"></div>
+                <div class="hero-card-skeleton"></div>
+              </div>
+
+              <button
+                type="button"
+                class="carousel-edge-arrow"
+                id="carouselRightHint"
+                aria-label="Gulir ke film berikutnya"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Content -->
+      <section class="dashboard-section" id="overview" aria-label="Ringkasan dan filter dashboard">
+        <div class="container">
+          <!-- C. Sticky Control Bar (Filter Interaktif Global) -->
+          <div class="control-bar" id="controlBar" role="region" aria-label="Filter data film">
+            <div class="filters-group">
+              <div class="filter-field">
+                <label class="filter-label" for="yearFilterTrigger">Tahun Rilis</label>
+                <div class="filter-chip-wrap" id="yearChipWrap">
+                  <button
+                    type="button"
+                    class="filter-chip-trigger"
+                    id="yearFilterTrigger"
+                    data-select-id="yearFilter"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="customDropdownMenu"
+                  >
+                    <svg class="filter-chip-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                    <span class="filter-chip-text" id="yearChipText">Semua Tahun</span>
+                    <svg class="filter-chip-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  <select id="yearFilter" class="filter-select-native" tabindex="-1" aria-hidden="true">
+                    <option value="all">Semua Tahun</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="genreFilterTrigger">Genre</label>
+                <div class="filter-chip-wrap" id="genreChipWrap">
+                  <button
+                    type="button"
+                    class="filter-chip-trigger"
+                    id="genreFilterTrigger"
+                    data-select-id="genreFilter"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="customDropdownMenu"
+                  >
+                    <svg class="filter-chip-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="M7 4v16M17 4v16M2 12h20" />
+                    </svg>
+                    <span class="filter-chip-text" id="genreChipText">Semua Genre</span>
+                    <svg class="filter-chip-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  <select id="genreFilter" class="filter-select-native" tabindex="-1" aria-hidden="true">
+                    <option value="all">Semua Genre</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="filter-field">
+                <label class="filter-label" for="ratingFilterTrigger">Klasifikasi Usia</label>
+                <div class="filter-chip-wrap" id="ratingChipWrap">
+                  <button
+                    type="button"
+                    class="filter-chip-trigger"
+                    id="ratingFilterTrigger"
+                    data-select-id="ratingFilter"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="customDropdownMenu"
+                  >
+                    <svg class="filter-chip-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span class="filter-chip-text" id="ratingChipText">Semua Rating</span>
+                    <svg class="filter-chip-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  <select id="ratingFilter" class="filter-select-native" tabindex="-1" aria-hidden="true">
+                    <option value="all">Semua Rating</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-bar-end">
+              <button type="button" class="reset-btn" id="resetFiltersBtn">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reset Filter</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Load Error Banner (hidden by default) -->
+          <div class="status-banner is-hidden" id="errorBanner" role="alert">
+            <p id="errorMessage">Gagal memuat dataset film.</p>
+          </div>
+
+          <!-- D. Baris KPI Summary Cards (4 Kolom Desktop, 2x2 Mobile) -->
+          <div class="kpi-grid" id="kpiGrid" aria-label="Indikator kinerja utama">
+            <article class="glass-card kpi-card">
+              <p class="kpi-label">Total Film</p>
+              <p class="kpi-value" id="kpiTotalMovies">—</p>
+              <p class="kpi-sub" id="kpiTotalMoviesSub">Rilis terfilter</p>
+            </article>
+
+            <article class="glass-card kpi-card">
+              <p class="kpi-label">Total Box Office</p>
+              <p class="kpi-value kpi-value-gold" id="kpiTotalBoxOffice">—</p>
+              <p class="kpi-sub" id="kpiTotalBoxOfficeSub">USD (pendapatan kotor)</p>
+            </article>
+
+            <article class="glass-card kpi-card">
+              <p class="kpi-label">Rata-rata Rating</p>
+              <p class="kpi-value" id="kpiAvgRating">
+                <span class="kpi-star" aria-hidden="true">★</span>
+                <span id="kpiAvgRatingNum">—</span>
+                <span class="kpi-unit">/10</span>
+              </p>
+              <p class="kpi-sub" id="kpiAvgRatingSub">Skala penilaian penonton</p>
+            </article>
+
+            <article class="glass-card kpi-card">
+              <p class="kpi-label">Rata-rata ROI</p>
+              <p class="kpi-value" id="kpiAvgRoi">—</p>
+              <p class="kpi-sub" id="kpiAvgRoiSub">Return on Investment rata-rata</p>
+            </article>
+          </div>
+
+          <!-- State Kosong (0 film cocok filter) -->
+          <div class="glass-card empty-state is-hidden" id="emptyState" role="status" aria-live="polite">
+            <svg
+              class="empty-icon"
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m10 9 5 3-5 3z" />
+            </svg>
+            <h2 class="empty-title">Tidak ada film yang cocok dengan filter ini</h2>
+            <p class="empty-copy" id="emptyCopy">
+              Kombinasi tahun, genre, dan klasifikasi usia yang dipilih menghasilkan 0 film.
+              Coba ubah salah satu filter atau kembalikan ke seluruh data.
+            </p>
+            <button type="button" class="hero-cta empty-cta" id="emptyResetBtn">
+              <span>Reset Filter</span>
+            </button>
+          </div>
+
+          <!-- E. Area Visualisasi Wajib Chart.js -->
+          <div class="charts-stack" id="chartsWrapper">
+            <!-- Baris 1 (Full-Width): Grouped Bar Chart -->
+            <section class="glass-card chart-card chart-card-wide" id="charts" aria-labelledby="genreChartTitle">
+              <div class="chart-head">
+                <div>
+                  <h2 class="chart-title" id="genreChartTitle">
+                    Total Box Office vs Total Budget per Genre (Top 10)
+                  </h2>
+                </div>
+                <div class="chart-inline-legend" aria-hidden="true">
+                  <span class="legend-item">
+                    <span class="legend-swatch swatch-gold"></span>Box Office
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-swatch swatch-crimson"></span>Budget
+                  </span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-bar">
+                <canvas
+                  id="genreBarChart"
+                  data-testid="genre-bar-chart"
+                  aria-label="Grafik batang perbandingan Total Box Office dan Total Budget per Genre"
+                  role="img"
+                ></canvas>
+              </div>
+            </section>
+
+            <!-- Baris 2 (Grid Asimetris 7 : 5) -->
+            <div class="charts-row-asymmetric" id="trends">
+              <!-- Kiri (7 Kolom): Line Chart Dual Axis -->
+              <section class="glass-card chart-card" aria-labelledby="monthlyChartTitle">
+                <div class="chart-head">
+                  <div>
+                    <h2 class="chart-title" id="monthlyChartTitle">
+                      Tren Box Office &amp; Jumlah Rilis Film per Bulan (Jan–Des)
+                    </h2>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-line">
+                  <canvas
+                    id="monthlyTrendChart"
+                    data-testid="monthly-trend-chart"
+                    aria-label="Grafik garis tren Box Office dan jumlah rilis film bulanan Januari sampai Desember"
+                    role="img"
+                  ></canvas>
+                </div>
+              </section>
+
+              <!-- Kanan (5 Kolom): Pie Chart Content Rating -->
+              <section class="glass-card chart-card" aria-labelledby="ratingChartTitle">
+                <div class="chart-head">
+                  <div>
+                    <h2 class="chart-title" id="ratingChartTitle">
+                      Proporsi Klasifikasi Usia (Content Rating)
+                    </h2>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-pie">
+                  <canvas
+                    id="ratingPieChart"
+                    data-testid="rating-pie-chart"
+                    aria-label="Grafik lingkaran proporsi klasifikasi usia film"
+                    role="img"
+                  ></canvas>
+                </div>
+                <ul class="pie-breakdown" id="pieBreakdown" aria-label="Rincian klasifikasi usia">
+                  <!-- Populated dynamically by app.js -->
+                </ul>
+              </section>
+            </div>
+          </div>
+
+          <!-- F. Section Tabel "Top 10 Film Terlaris" -->
+          <section class="table-section" id="top-movies" aria-labelledby="topMoviesTitle">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title" id="topMoviesTitle">Top 10 Film Terlaris</h2>
+              </div>
+              <span class="table-meta" id="tableMeta"></span>
+            </div>
+
+            <div class="glass-card table-card">
+              <div class="table-scroll" role="region" aria-label="Tabel Top 10 Film Terlaris" tabindex="0">
+                <table class="movies-table" id="topMoviesTable">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="col-rank">Rank</th>
+                      <th scope="col" class="col-title">Judul Film</th>
+                      <th scope="col" class="col-num">Tahun</th>
+                      <th scope="col" class="col-genre">Genre</th>
+                      <th scope="col" class="col-rating-age">Rating Usia</th>
+                      <th scope="col" class="col-num">Skor</th>
+                      <th scope="col" class="col-num">Budget</th>
+                      <th scope="col" class="col-num">Box Office</th>
+                      <th scope="col" class="col-num">ROI (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topMoviesBody">
+                    <!-- Populated dynamically by app.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Minimalis -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <p class="footer-brand">Cinema</p>
+          <p class="footer-note" id="footerSource">
+            Sumber data: Kaggle — Movies &amp; Entertainment Dataset (2024–2026)
+          </p>
+          <p class="footer-credit">&copy; 2026 Liya Khoirunnisa</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

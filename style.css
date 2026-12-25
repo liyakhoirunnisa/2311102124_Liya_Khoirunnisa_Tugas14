@@ -1,0 +1,2151 @@
+/* ==========================================================================
+   cinemetrics — Frosted White Blur Glassmorphism (VisionOS Cinema Edition)
+   Zero-orange translucent white glass over soft monochrome pearl-graphite mist
+   ========================================================================== */
+
+:root {
+  --bg-deep: #111318;
+  --bg-mid: #232732;
+  --bg-mist: #4a5060;
+
+  /* Milky translucent white frosted glass (reference-inspired, zero orange) */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.09) 100%);
+  --glass-bg-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.13) 100%);
+  --glass-bg-strong: rgba(34, 38, 48, 0.62);
+  --glass-nav-bg: rgba(255, 255, 255, 0.16);
+  --glass-control-bg: rgba(255, 255, 255, 0.16);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.28);
+  --glass-border-strong: 1px solid rgba(255, 255, 255, 0.38);
+
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.2);
+
+  --text-primary: #ffffff;
+  --text-nav: rgba(255, 255, 255, 0.86);
+  --text-secondary: rgba(255, 255, 255, 0.76);
+  --text-muted: rgba(255, 255, 255, 0.58);
+  --ink-dark: #14171f;
+
+  /* Accent palette — pearl white & rich cinema crimson red */
+  --pearl: #f8fafc;
+  --silver: #d4d4d8;
+  --ice-blue: #dc2626;
+  --ice-blue-soft: rgba(220, 38, 38, 0.2);
+  --slate: #7f1d1d;
+  --mint: #86efac;
+
+  --font-display: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --radius-card: 24px;
+  --radius-control: 999px;
+  --radius-pill: 999px;
+
+  --shadow-glass: 0 18px 42px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --shadow-glass-hover: 0 22px 50px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  --shadow-pill: 0 6px 18px rgba(0, 0, 0, 0.2);
+  --shadow-badge: 0 4px 12px rgba(0, 0, 0, 0.22);
+  --shadow-poster: 0 20px 46px -18px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --shadow-poster-active: 0 26px 56px -18px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+
+  --nav-height: 76px;
+  --container-max: 1280px;
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-body);
+  background-color: transparent;
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Fixed vibrant cinema auditorium seats backdrop (user-attached photo, crisp plush texture) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: #160609;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(12, 5, 8, 0.34) 0%,
+      rgba(18, 6, 10, 0.16) 44%,
+      rgba(14, 4, 8, 0.32) 100%
+    ),
+    url('./assets/image_a76f7acd.png');
+  background-size: cover;
+  background-position: center 34%;
+  background-repeat: no-repeat;
+  filter: saturate(1.18) contrast(1.06) brightness(0.96);
+}
+
+/* Gentle pearl ambient highlight layer so milky frosted glass panels glow softly */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 44% at 72% 16%, rgba(255, 255, 255, 0.10) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 48% at 18% 84%, rgba(255, 228, 232, 0.08) 0%, transparent 68%);
+}
+
+img,
+svg {
+  display: block;
+}
+
+button,
+select,
+a {
+  font-family: inherit;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+.table-scroll:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  background: #ffffff;
+  color: var(--ink-dark);
+  padding: 0.65rem 1.2rem;
+  font-weight: 700;
+  border-radius: 0 0 12px 0;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ==========================================================================
+   A. Navbar Floating Translucent White Glass Bar (Reference-Inspired)
+   ========================================================================== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  background: transparent;
+  transition: background-color 240ms var(--ease-cinema), backdrop-filter 240ms var(--ease-cinema),
+    box-shadow 240ms var(--ease-cinema), border-color 240ms var(--ease-cinema);
+  border-bottom: 1px solid transparent;
+}
+
+.navbar.is-scrolled {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(24, 14, 18, 0.58) 100%);
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+}
+
+.brand-dot {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Floating frosted pill rail mirroring the reference top navigation */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.nav-link {
+  position: relative;
+  color: var(--text-nav);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  transition: color 180ms var(--ease-cinema), background-color 180ms var(--ease-cinema),
+    box-shadow 180ms var(--ease-cinema);
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.nav-link.is-active {
+  color: var(--ink-dark);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-pill);
+}
+
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.nav-toggle-bar {
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 200ms var(--ease-cinema), opacity 200ms var(--ease-cinema);
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle-bar:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded='true'] .nav-toggle-bar:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+/* ==========================================================================
+   B. Hero Section (Translucent White Glass Editorial Split)
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 616px;
+  padding: calc(var(--nav-height) + 46px) 0 56px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: transparent;
+}
+
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spotlight {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(96px);
+  opacity: 0.58;
+}
+
+/* Soft neutral pearl ambient sheen (keeps seat red vibrant & pure) */
+.spotlight-gold {
+  width: 680px;
+  height: 500px;
+  top: -170px;
+  right: 4%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(226, 232, 240, 0.12) 52%, transparent 74%);
+}
+
+.spotlight-crimson {
+  width: 520px;
+  height: 420px;
+  bottom: -180px;
+  left: -4%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(148, 163, 184, 0.08) 52%, transparent 75%);
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.hero-copy {
+  max-width: 520px;
+}
+
+.hero-kicker {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.hero-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(2.45rem, 4.4vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-wrap: balance;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.24);
+}
+
+.hero-description {
+  margin: 0 0 32px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.58);
+  max-width: 46ch;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Solid Crisp White Pill CTA (mirrors reference Watch button) */
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink-dark);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  border: 1px solid #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  transition: transform 180ms var(--ease-cinema), background-color 180ms var(--ease-cinema),
+    box-shadow 180ms var(--ease-cinema);
+}
+
+.hero-cta:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.32), 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.hero-cta-arrow {
+  font-weight: 800;
+  transition: transform 180ms var(--ease-cinema);
+}
+
+.hero-cta:hover .hero-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* Carousel Sisi Kanan */
+.hero-showcase {
+  min-width: 0;
+}
+
+.carousel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.carousel-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+
+.carousel-hint {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.carousel-viewport {
+  position: relative;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  min-height: 368px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 20px 14px 8px;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 92%, transparent 100%);
+}
+
+.carousel-track.is-at-end {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.carousel-track.is-dragging {
+  cursor: grabbing;
+}
+
+.carousel-track.is-dragging .hero-movie-card {
+  pointer-events: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-track:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 4px;
+  border-radius: var(--radius-card);
+}
+
+/* Floating frosted chevron '>' centered on right peeking edge */
+.carousel-edge-arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: opacity 240ms var(--ease-cinema), transform 220ms var(--ease-cinema),
+    background-color 200ms var(--ease-cinema), color 200ms var(--ease-cinema),
+    box-shadow 200ms var(--ease-cinema);
+}
+
+.carousel-edge-arrow:hover {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-dark);
+  border-color: #ffffff;
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+.carousel-edge-arrow.is-hidden-end {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(8px);
+}
+
+/* Cool Cinematic Poster Cards with Frosted Glass Rim (zero orange) */
+.hero-movie-card {
+  position: relative;
+  flex: 0 0 calc((100% - 28px) / 3.2);
+  min-width: 194px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  overflow: hidden;
+  color: #ffffff;
+  background: #1b202b;
+  box-shadow: var(--shadow-poster);
+  opacity: 0.95;
+  transform-origin: center center;
+  will-change: transform;
+  transition: opacity 240ms var(--ease-cinema), transform 260ms var(--ease-cinema),
+    box-shadow 260ms var(--ease-cinema), border-color 240ms var(--ease-cinema);
+}
+
+.hero-movie-card:hover {
+  opacity: 1;
+  transform: scale(1.032);
+  z-index: 4;
+  border-color: rgba(255, 255, 255, 0.56);
+  box-shadow: var(--shadow-poster-active);
+}
+
+.hero-movie-card.is-active {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.52);
+  box-shadow: var(--shadow-poster-active);
+}
+
+.hero-movie-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 76% 18%, var(--poster-glow-1, rgba(226, 232, 240, 0.34)) 0%, transparent 56%),
+    radial-gradient(circle at 18% 68%, var(--poster-glow-2, rgba(148, 163, 184, 0.26)) 0%, transparent 60%),
+    linear-gradient(155deg, var(--poster-base-1, #272e3e) 0%, var(--poster-base-2, #171b24) 60%, #101218 100%);
+}
+
+/* Real official theatrical poster art inside Top 3 cards (stays static inside card) */
+.card-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  z-index: 0;
+}
+
+.hero-movie-card.has-poster::before {
+  display: none;
+}
+
+.hero-movie-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(10, 12, 18, 0.26) 0%, rgba(10, 12, 18, 0.04) 28%, rgba(10, 12, 18, 0.14) 48%, rgba(10, 12, 18, 0.72) 72%, rgba(8, 10, 16, 0.95) 100%);
+}
+
+.poster-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background: linear-gradient(
+    125deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 42%,
+    transparent 52%
+  );
+}
+
+.poster-theme-gold {
+  --poster-glow-1: rgba(241, 245, 249, 0.42);
+  --poster-glow-2: rgba(148, 163, 184, 0.28);
+  --poster-base-1: #2b3242;
+  --poster-base-2: #161922;
+}
+
+.poster-theme-crimson {
+  --poster-glow-1: rgba(161, 161, 170, 0.36);
+  --poster-glow-2: rgba(113, 113, 122, 0.24);
+  --poster-base-1: #27272a;
+  --poster-base-2: #141416;
+}
+
+.poster-theme-silver {
+  --poster-glow-1: rgba(203, 213, 225, 0.38);
+  --poster-glow-2: rgba(100, 116, 139, 0.3);
+  --poster-base-1: #262c36;
+  --poster-base-2: #14171e;
+}
+
+.card-top,
+.card-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+/* Frosted white pill badge: #1 Box Office solid white, #2/#3 translucent glass */
+.card-rank-label {
+  display: inline-block;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+}
+
+.hero-movie-card.is-rank-one .card-rank-label {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #ffffff;
+  color: var(--ink-dark);
+}
+
+.card-motif-ring {
+  position: absolute;
+  right: -28px;
+  top: 22px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.card-motif-ring::after {
+  content: '';
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+}
+
+.card-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-movie-card.is-active .card-title {
+  font-size: 1.04rem;
+  margin-bottom: 6px;
+}
+
+.card-meta {
+  margin: 0 0 16px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-metrics {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.card-box-office {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-movie-card.is-active .card-box-office {
+  font-size: 1.32rem;
+}
+
+.card-rating {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-card-skeleton {
+  flex: 1 1 0;
+  min-height: 368px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.1) 25%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.1) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ==========================================================================
+   Dashboard Surface & Shared Translucent Milky-White Glass Cards
+   ========================================================================== */
+.dashboard-section {
+  position: relative;
+  padding: 12px 0 84px;
+  background: transparent;
+  scroll-margin-top: var(--nav-height);
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(18, 10, 14, 0.34) 100%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-glass);
+}
+
+/* ==========================================================================
+   C. Sticky Control Bar (Translucent White Frosted Glass Filter Bar)
+   ========================================================================== */
+.control-bar {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 22px;
+  margin-bottom: 24px;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(28, 14, 20, 0.62) 100%);
+  backdrop-filter: blur(30px) saturate(145%);
+  -webkit-backdrop-filter: blur(30px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.filters-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 195px));
+  gap: 14px;
+  flex: 1 1 auto;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Frosted cinema pill triggers & themed dropdown popover */
+.filter-chip-wrap {
+  position: relative;
+  display: block;
+}
+
+.filter-select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+.filter-chip-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 164px;
+  height: 42px;
+  padding: 0 14px 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: border-color 180ms var(--ease-cinema), background-color 180ms var(--ease-cinema),
+    box-shadow 180ms var(--ease-cinema), color 180ms var(--ease-cinema);
+}
+
+.filter-chip-trigger:hover,
+.filter-chip-wrap.is-open .filter-chip-trigger {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+.filter-chip-trigger:focus-visible {
+  outline: none;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.26);
+}
+
+.filter-chip-icon {
+  display: none;
+  flex-shrink: 0;
+}
+
+.filter-chip-text {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-chip-caret {
+  flex-shrink: 0;
+  opacity: 0.88;
+  transition: transform 180ms var(--ease-cinema);
+}
+
+.filter-chip-wrap.is-open .filter-chip-caret {
+  transform: rotate(180deg);
+}
+
+/* Themed Frosted Glass Dropdown Menu (Portal) */
+.custom-dd-menu {
+  position: fixed;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  max-height: 276px;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(44, 16, 24, 0.94) 0%, rgba(16, 7, 11, 0.96) 100%);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top center;
+  transition: opacity 150ms var(--ease-cinema), transform 150ms var(--ease-cinema);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+.custom-dd-menu[hidden] {
+  display: none;
+}
+
+.custom-dd-menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.custom-dd-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-dd-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-dd-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+}
+
+.custom-dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 13px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-cinema), color 140ms var(--ease-cinema);
+}
+
+.custom-dd-option:hover,
+.custom-dd-option:focus-visible {
+  outline: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.custom-dd-option.is-selected {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink-dark);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.control-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.filter-summary {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: background-color 180ms var(--ease-cinema), color 180ms var(--ease-cinema),
+    border-color 180ms var(--ease-cinema), box-shadow 180ms var(--ease-cinema);
+}
+
+.reset-btn:hover:not(:disabled) {
+  background: #ffffff;
+  color: var(--ink-dark);
+  border-color: #ffffff;
+}
+
+.reset-btn:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.status-banner {
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: var(--ice-blue-soft);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.status-banner p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   D. Baris KPI Summary Cards (4 Kolom Desktop, 2x2 Mobile)
+   ========================================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.kpi-card {
+  padding: 22px 24px;
+  transition: transform 200ms var(--ease-cinema), box-shadow 200ms var(--ease-cinema),
+    background 200ms var(--ease-cinema);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  background: var(--glass-bg-hover);
+  box-shadow: var(--shadow-glass-hover);
+}
+
+.kpi-label {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.kpi-value {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kpi-value-gold {
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.25);
+}
+
+.kpi-star {
+  color: #f1f5f9;
+  font-size: 0.88em;
+}
+
+.kpi-unit {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.kpi-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Empty State */
+.empty-state {
+  padding: 56px 28px;
+  margin-bottom: 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-icon {
+  color: #ffffff;
+  opacity: 0.88;
+}
+
+.empty-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.empty-copy {
+  margin: 0 0 8px;
+  max-width: 48ch;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.empty-cta {
+  padding: 12px 24px;
+}
+
+/* ==========================================================================
+   E. Area Visualisasi Wajib Chart.js
+   ========================================================================== */
+.charts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-bottom: 40px;
+}
+
+.charts-row-asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 22px;
+  align-items: stretch;
+  scroll-margin-top: calc(var(--nav-height) + 114px);
+}
+
+.chart-card {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-top: calc(var(--nav-height) + 114px);
+}
+
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.32;
+  color: #ffffff;
+}
+
+.chart-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.chart-inline-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.swatch-gold {
+  background: #f8fafc;
+}
+
+.swatch-crimson {
+  background: var(--ice-blue);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.swatch-silver {
+  background: var(--slate);
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chart-canvas-bar {
+  height: 360px;
+}
+
+.chart-canvas-line {
+  height: 310px;
+}
+
+.chart-canvas-pie {
+  height: 235px;
+  max-width: 310px;
+  margin: 4px auto 0;
+}
+
+.pie-breakdown {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pie-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.pie-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.pie-row-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.pie-row-values {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pie-row-values strong {
+  color: #ffffff;
+  font-weight: 800;
+  margin-left: 6px;
+}
+
+/* ==========================================================================
+   F. Section Tabel "Top 10 Film Terlaris"
+   ========================================================================== */
+.table-section {
+  scroll-margin-top: calc(var(--nav-height) + 114px);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.section-subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.table-meta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-card {
+  overflow: hidden;
+  padding: 6px 0;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.movies-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+  font-size: 0.88rem;
+}
+
+.movies-table thead th {
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid var(--hairline-strong);
+  white-space: nowrap;
+}
+
+.movies-table tbody td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hairline);
+  color: #ffffff;
+  vertical-align: middle;
+}
+
+.movies-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.movies-table tbody tr {
+  transition: background-color 160ms var(--ease-cinema);
+}
+
+.movies-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.movies-table .col-rank {
+  width: 72px;
+  text-align: center;
+}
+
+.movies-table .col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.movies-table thead .col-num {
+  text-align: right;
+}
+
+.movies-table .col-title {
+  min-width: 220px;
+  font-weight: 700;
+}
+
+.movies-table .col-genre {
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+}
+
+.movies-table .col-rating-age {
+  color: rgba(255, 255, 255, 0.76);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Solid White Rank Badge (mirrors reference circular white buttons) */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink-dark);
+  border: none;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-badge);
+}
+
+.movies-table tbody td.score-cell {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+.movies-table tbody td.box-office-cell {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.movies-table tbody td.roi-cell {
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.movies-table tbody td.roi-cell.is-high {
+  color: #a7f3d0;
+}
+
+.movie-title-main {
+  display: block;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.movie-studio-sub {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  max-width: 270px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Footer Minimalis (Translucent White Frosted Glass)
+   ========================================================================== */
+.site-footer {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.08) 100%);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 36px 0 40px;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.footer-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  max-width: 66ch;
+}
+
+.footer-credit {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.01em;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-dark);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #ffffff;
+  box-shadow: var(--shadow-badge);
+  transition: background-color 180ms var(--ease-cinema), transform 180ms var(--ease-cinema),
+    box-shadow 180ms var(--ease-cinema);
+  white-space: nowrap;
+}
+
+.footer-link:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: calc(var(--nav-height) + 34px) 0 52px;
+  }
+
+  .hero-copy {
+    max-width: 620px;
+  }
+
+  .carousel-track {
+    min-height: 310px;
+  }
+
+  .control-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .control-bar-end {
+    justify-content: space-between;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-row-asymmetric {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-canvas-pie {
+    max-width: 280px;
+  }
+}
+
+/* Mobile (<= 640px) */
+@media (max-width: 640px) {
+  :root {
+    --nav-height: 58px;
+  }
+
+  body {
+    background-attachment: scroll;
+  }
+
+  .container {
+    padding: 0 18px;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-links {
+    position: absolute;
+    top: calc(var(--nav-height) + 4px);
+    left: auto;
+    right: 18px;
+    width: 178px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 7px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(36, 14, 20, 0.94) 0%, rgba(16, 7, 10, 0.96) 100%);
+    backdrop-filter: blur(28px) saturate(145%);
+    -webkit-backdrop-filter: blur(28px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+    display: none;
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .nav-link {
+    width: 100%;
+    padding: 9px 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    border-radius: 12px;
+  }
+
+  .hero {
+    padding: calc(var(--nav-height) + 24px) 0 38px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 12px;
+    font-size: 0.66rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 8.5vw, 2.45rem);
+    margin-bottom: 14px;
+  }
+
+  .hero-description {
+    font-size: 0.92rem;
+    line-height: 1.58;
+    margin-bottom: 22px;
+  }
+
+  .hero-cta {
+    padding: 13px 24px;
+    font-size: 0.74rem;
+  }
+
+  /* Mobile fluid horizontal carousel */
+  .carousel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    margin-bottom: 12px;
+  }
+
+  .carousel-hint {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  .carousel-track {
+    min-height: 310px;
+    overflow-x: auto;
+    scroll-snap-type: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 18px 12px 4px;
+    gap: 12px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel-edge-arrow {
+    width: 36px;
+    height: 36px;
+    right: 4px;
+  }
+
+  .hero-movie-card,
+  .hero-movie-card.is-active {
+    flex: 0 0 72%;
+    min-width: 214px;
+    opacity: 1;
+    padding: 18px;
+  }
+
+  .hero-movie-card.is-active .card-title,
+  .card-title {
+    font-size: 1.06rem;
+  }
+
+  .card-box-office {
+    font-size: 1.05rem;
+  }
+
+  /* Google Maps-style horizontal scrollable filter pills on mobile */
+  .control-bar {
+    position: static;
+    padding: 0;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-radius: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .chart-card,
+  .charts-row-asymmetric,
+  .table-section {
+    scroll-margin-top: calc(var(--nav-height) + 16px);
+  }
+
+  .filters-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -18px;
+    padding: 2px 18px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filters-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-field {
+    flex: 0 0 auto;
+    gap: 0;
+  }
+
+  .filter-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .filter-chip-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .filter-chip-trigger {
+    width: auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 11px 0 12px;
+    gap: 5px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.17) 0%, rgba(28, 12, 18, 0.72) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .filter-chip-icon {
+    display: inline-flex;
+    opacity: 0.92;
+  }
+
+  .filter-chip-text {
+    flex: 0 1 auto;
+  }
+
+  .filter-chip-caret {
+    width: 11px;
+    height: 11px;
+    opacity: 0.76;
+    margin-left: 1px;
+  }
+
+  .filter-chip-wrap.has-value .filter-chip-trigger {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #ffffff;
+    color: var(--ink-dark);
+    box-shadow: var(--shadow-badge);
+  }
+
+  .filter-chip-wrap.has-value .filter-chip-icon,
+  .filter-chip-wrap.has-value .filter-chip-caret {
+    opacity: 0.9;
+  }
+
+  /* Compact dropdown option text on mobile */
+  .custom-dd-menu {
+    max-height: 224px;
+    padding: 5px;
+    border-radius: 15px;
+  }
+
+  .custom-dd-option {
+    padding: 7px 10px;
+    font-size: 0.74rem;
+    border-radius: 10px;
+  }
+
+  .control-bar-end {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px;
+  }
+
+  .filter-summary {
+    font-size: 0.74rem;
+    white-space: nowrap;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .reset-btn {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 0.72rem;
+    gap: 5px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(28, 12, 18, 0.65) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    padding: 15px 14px;
+  }
+
+  .kpi-label {
+    font-size: 0.74rem;
+    margin-bottom: 6px;
+  }
+
+  .kpi-value {
+    font-size: 1.24rem;
+    flex-wrap: wrap;
+    gap: 3px 5px;
+  }
+
+  .kpi-unit {
+    font-size: 0.8rem;
+  }
+
+  .kpi-sub {
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  .charts-stack {
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .chart-card {
+    padding: 18px 14px;
+  }
+
+  .chart-head {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .chart-title {
+    font-size: 0.96rem;
+  }
+
+  .chart-subtitle {
+    font-size: 0.76rem;
+  }
+
+  .chart-inline-legend {
+    font-size: 0.74rem;
+    gap: 12px;
+  }
+
+  .chart-canvas-bar {
+    height: 270px;
+  }
+
+  .chart-canvas-line {
+    height: 245px;
+  }
+
+  .chart-canvas-pie {
+    height: 210px;
+    max-width: 230px;
+  }
+
+  .section-title {
+    font-size: 1.22rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.78rem;
+  }
+
+  /* Vertical stacked card layout for Top 10 Rank on mobile (no horizontal scroll) */
+  .table-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    overflow: visible;
+  }
+
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  .movies-table,
+  .movies-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .movies-table thead {
+    display: none;
+  }
+
+  .movies-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 10px 0;
+    padding: 15px 15px 14px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 10, 14, 0.62) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .movies-table tbody tr:hover {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 10, 14, 0.66) 100%);
+  }
+
+  .movies-table tbody td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+    font-size: 0.82rem;
+    text-align: left;
+  }
+
+  .movies-table .col-rank {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: auto;
+    text-align: left;
+  }
+
+  .movies-table .col-title {
+    grid-column: 1 / -1;
+    min-width: 0;
+    min-height: 36px;
+    padding-left: 44px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .movie-title-main {
+    font-size: 0.94rem;
+    line-height: 1.3;
+  }
+
+  .movie-studio-sub {
+    max-width: 100%;
+    font-size: 0.72rem;
+    margin-top: 2px;
+  }
+
+  .movies-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.56);
+    margin-bottom: 2px;
+  }
+
+  .movies-table .col-num,
+  .movies-table .col-genre,
+  .movies-table .col-rating-age {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .movies-table tbody td.cell-year {
+    grid-column: span 2;
+    padding-right: 6px;
+  }
+
+  .movies-table tbody td.cell-genre {
+    grid-column: span 4;
+    padding-right: 6px;
+  }
+
+  .movies-table tbody td.cell-rating-age {
+    grid-column: span 3;
+    padding-right: 6px;
+  }
+
+  .movies-table tbody td.cell-score {
+    grid-column: span 3;
+  }
+
+  .movies-table tbody td.cell-budget,
+  .movies-table tbody td.cell-box-office,
+  .movies-table tbody td.cell-roi {
+    grid-column: span 4;
+    padding-top: 10px;
+    padding-right: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+  }
+
+  .movies-table tbody td.cell-roi {
+    padding-right: 0;
+  }
+
+  .movies-table tbody td.box-office-cell {
+    font-size: 0.92rem;
+  }
+
+  .site-footer {
+    padding: 28px 0 34px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .footer-note,
+  .footer-credit {
+    font-size: 0.76rem;
+  }
+}
+
+/* Disable sticky hover zoom on touch-only screens */
+@media (hover: none) {
+  .hero-movie-card:hover {
+    transform: none;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
