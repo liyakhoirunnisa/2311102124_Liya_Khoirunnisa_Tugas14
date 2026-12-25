@@ -10,15 +10,15 @@ Dashboard visualisasi data berbasis web untuk menganalisis performa bisnis, tren
 
 ## Tautan Aplikasi (Deployment)
 
-- **Live Dashboard (Vercel):** `https://cinema-liyakhoirunnisa.vercel.app/`
+- **Live Dashboard (Vercel):** https://cinema-liyakhoirunnisa.vercel.app/
 
 ## Sumber & Deskripsi Dataset
 
 - **Sumber:** [Movies & Entertainment Dataset (2024–2026) — Kaggle](https://www.kaggle.com/datasets/rewantbhriguvanshi/recent-movies-and-entertainment-dataset-20242026)
-- **Deskripsi Singkat:** Dataset berisi metadata film rilis Amerika Serikat tahun 2024–2026 mencakup judul, tahun dan bulan rilis, genre, rating, durasi, studio produksi, klasifikasi usia, anggaran produksi (`budget_usd`), dan pendapatan (`box_office_usd`).
+- **Deskripsi Singkat:** Dataset berisi metadata film rilis Amerika Serikat tahun 2024–2026 mencakup judul, tahun dan bulan rilis, genre, rating, durasi, studio produksi, klasifikasi usia, anggaran produksi (budget_usd), dan pendapatan (box_office_usd).
 - **Ringkasan Pemrosesan Data:**
   - Data mentah terdiri dari **916 baris** dan dibersihkan menjadi **914 film unik** (menghapus 2 entri duplikat: _The Long Game_ dan _Don't Move_).
-  - Kolom yang tidak dipakai dipangkas, `genres` dinormalisasi ke format _array_, serta ditambahkan kolom turunan `profit_usd`, `roi_pct`, dan `month_num` (1–12) sebelum diekspor ke `movies_2024_2026_clean.json` agar ringan saat dimuat di browser.
+  - Kolom yang tidak dipakai dipangkas, genres dinormalisasi ke format _array_, serta ditambahkan kolom turunan profit_usd, roi_pct, dan month_num (1–12) sebelum diekspor ke movies_2024_2026_clean.json agar ringan saat dimuat di browser.
   - **Ringkasan Metrik (914 Film):** Total Box Office **\$37,61 miliar**, Total Budget **\$22,40 miliar**, Rata-rata Rating **7,59/10**, dan Rata-rata ROI **59,91%**.
 
 ## Penjelasan Visualisasi (Chart.js)
@@ -31,7 +31,7 @@ Membandingkan total pendapatan (_Box Office_) dan total anggaran produksi (_Budg
 
 Menampilkan perubahan total pendapatan _Box Office_ (sumbu kiri) bersama jumlah film yang dirilis (sumbu kanan) secara kronologis dari Januari hingga Desember. Visualisasi ini memperlihatkan pola musiman industri bioskop, seperti lonjakan pendapatan pada musim panas (Juli) dan akhir tahun (November).
 
-### 3. Pie Chart — Proporsi Klasifikasi Usia (`Content Rating`)
+### 3. Pie Chart — Proporsi Klasifikasi Usia (Content Rating)
 
 Menunjukkan komposisi persentase film berdasarkan tiga kategori usia tunggal: **PG-13 (88,0%)**, **R (11,5%)**, dan **PG (0,5%)**. Grafik ini menjelaskan dominasi segmen penonton umum (_PG-13_) terhadap pasar film 2024–2026.
 
